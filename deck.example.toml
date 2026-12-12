@@ -1,0 +1,34 @@
+listen = "127.0.0.1:8443"
+origin = "http://127.0.0.1:8443"
+
+# iPad・iPhoneからの接続例。192.0.2.20 は文書用。MacのLAN IPに置き換える。
+# listen = "0.0.0.0:8443"
+# origin = "https://192.0.2.20:8443"
+# [tls]
+# cert = "tls/deck.pem"
+# key = "tls/deck-key.pem"
+
+[[buttons]]
+id = "open-zoom"
+label = "Zoomを開く"
+action = { type = "launch", bundle_id = "us.zoom.xos" }
+
+[[buttons]]
+id = "open-teams"
+label = "Teamsを開く"
+action = { type = "launch", bundle_id = "com.microsoft.teams2" }
+
+[[buttons]]
+id = "zoom-mic"
+label = "Zoom"
+action = { type = "meeting", app = "zoom" }
+
+[[buttons]]
+id = "teams-mic"
+label = "Microsoft Teams"
+action = { type = "meeting", app = "teams" }
+
+[[buttons]]
+id = "meet-mic"
+label = "Google Meet"
+action = { type = "meeting", app = "google_meet" }

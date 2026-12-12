@@ -1,0 +1,17 @@
+{
+  "productName": "CueGrid",
+  "version": "0.1.0",
+  "identifier": "local.macdeck.desktop",
+  "build": { "frontendDist": "web/dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": ["main"],
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    "windows": [
+      { "label": "main", "create": false, "title": "CueGrid", "width": 860, "height": 680, "minWidth": 420, "minHeight": 440 }
+    ]
+  },
+  "bundle": { "active": true, "targets": ["app"] }
+}

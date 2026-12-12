@@ -1,0 +1,16 @@
+{
+  "identifier": "main",
+  "description": "Local CueGrid window access to the Mac host.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "allow-desktop-deck",
+    "allow-desktop-icon",
+    "allow-desktop-run",
+    "allow-desktop-settings",
+    "allow-desktop-save",
+    "allow-desktop-pair",
+    "allow-desktop-revoke",
+    "allow-desktop-apps"
+  ]
+}
