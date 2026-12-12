@@ -2,6 +2,24 @@
 
 CueGridは、Macのアプリを起動したり、会議のマイクを操作したりするボタンデッキ。Macでは専用アプリ、iPad・iPhoneでは同じWi-Fi上のSafariから操作する。[仕様](SPEC.md) · [現行設計と実装箇所](DESIGN.md)
 
+## アーキテクチャ
+
+```mermaid
+flowchart TB
+    Desktop["Macアプリ<br/>デッキ・設定"]
+    Mobile["iPad・iPhoneのSafari<br/>デッキ"]
+    Host["Mac上のCueGridホスト<br/>Rust"]
+    Launch["登録済みのMacアプリを起動"]
+    Meeting["Zoom・Teams・Google Meet<br/>マイク状態の取得・切り替え"]
+
+    Desktop -->|"Tauri IPC"| Host
+    Mobile -->|"同じWi-FiでHTTPS<br/>ペアリング済みセッション"| Host
+    Host --> Launch
+    Host --> Meeting
+```
+
+両画面はLeptos（Rust / WebAssembly）で実装しています。ボタン操作はMac上の共通ホストが処理します。[プロセス境界と実装ファイル](DESIGN.md#システム構成)
+
 ## Macアプリ
 
 ビルド済みの `target/bundle/CueGrid.app` をFinderから開く。デッキはアプリ内で開き、Mac自身の操作にペアリングは不要。右上の歯車で設定を開き、ボタンを追加・編集・並べ替えて保存する。iPad・iPhone用のペアリングコードもここから発行できる。

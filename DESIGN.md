@@ -5,23 +5,33 @@
 ## システム構成
 
 ```mermaid
-flowchart LR
-    MacUI["Macアプリ内のデッキと設定<br/>Tauri WebView・Leptos"]
-    Safari["iPad・iPhoneのSafari<br/>Leptosの操作デッキ"]
-    IPC["Tauriコマンド"]
-    Web["Axum<br/>静的配信・HTTP API"]
-    Host["Macホスト<br/>デッキ・認証・操作の直列化"]
-    Config[("deck.toml<br/>設定の保存先")]
-    Native["macOS連携<br/>AppKit・Accessibility・Core Graphics"]
-    Apps["Macアプリ・Zoom・Teams・Chrome"]
+flowchart TB
+    Safari["iPad・iPhoneのSafari<br/>Leptos / WebAssembly"]
 
-    MacUI -->|ローカルIPC| IPC
-    Safari -->|同一Wi-Fi・HTTPS| Web
+    subgraph Mac["ホストMac"]
+        subgraph Runtime["CueGrid.appのプロセス"]
+            MacUI["Tauri WebView<br/>デッキ・設定"]
+            IPC["Tauriコマンド<br/>src/desktop.rs"]
+            Web["Axum<br/>Web資産の配信・JSON API"]
+            Host["共通ホスト<br/>デッキ・認証・操作の直列化"]
+            Sessions["セッション管理<br/>src/sessions.rs"]
+            Native["macOS連携<br/>src/macos.rs"]
+        end
+
+        Config[("deck.toml<br/>ボタン・接続設定")]
+        SessionFile[("deck.sessions.toml<br/>トークンのハッシュ・有効期限")]
+        Apps["登録済みのアプリ<br/>Zoom・Teams・Chrome上のMeet"]
+    end
+
+    Safari -->|"同じWi-FiでHTTPS<br/>ペアリング・デッキ操作"| Web
+    MacUI -->|"ローカルIPC<br/>デッキ操作・設定・端末管理"| IPC
     IPC --> Host
     Web --> Host
     Host <-->|起動時に読込・GUI保存時に更新| Config
+    Host --> Sessions
+    Sessions <--> SessionFile
     Host --> Native
-    Native --> Apps
+    Native -->|起動・アイコン取得・マイク操作| Apps
 ```
 
 Macアプリは同じプロセス内でTauriとAxumを起動し、両方が同一のホスト状態を使う。Macアプリ内の操作はTauriのローカルIPCで処理するため、端末ペアリングは不要。SafariではMacから同じLeptosのWebAssembly画面を取得し、ペアリング済みのセッションで操作する。ターミナル版はAxumと共通のホスト処理を起動する。
